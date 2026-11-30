@@ -1,0 +1,62 @@
+# =============================================================
+# Hybrid Graph-Temporal Crop Yield Prediction — Config
+# =============================================================
+
+project:
+  name: "CropYieldHybridGNN"
+  study_region: ["Iowa", "Illinois", "Indiana"]
+  crop: "Corn"
+  train_years: [2000, 2016]
+  val_years:   [2017, 2019]
+  test_years:  [2020, 2022]
+
+paths:
+  data_raw:        "data/raw"
+  data_processed:  "data/processed"
+  data_splits:     "data/splits"
+  checkpoints:     "experiments/checkpoints"
+  mlflow_uri:      "experiments/mlflow"
+  results:         "experiments"
+  outputs:         "outputs"
+
+data:
+  n_samples:         2000          # synthetic samples (used when real data absent)
+  n_time_steps:      23            # MODIS 16-day composites per growing season
+  temporal_features: 7             # NDVI, EVI, LST_day, LST_night, rainfall, temp, soil_moist
+  static_features:   15            # soil + field characteristics
+  test_size:         0.15
+  val_size:          0.15
+  random_seed:       42
+
+model:
+  temporal_encoder:  "bilstm"      # bilstm | transformer
+  gnn_type:          "gat"         # gat | graphsage
+  fusion:            "concat"      # concat | gate
+  hidden_dim:        256
+  gru_hidden:        128
+  gru_layers:        2
+  n_heads:           4             # GAT attention heads
+  n_gnn_layers:      2
+  dropout:           0.3
+  embedding_dim:     256
+  mlp_dims:          [512, 256, 128, 1]
+
+graph:
+  k_neighbors:       6
+  edge_metric:       "spatial"     # spatial | climate_similarity
+
+training:
+  epochs:            100
+  batch_size:        32
+  lr:                0.001
+  weight_decay:      0.0001
+  patience:          15            # early stopping
+  scheduler:         "cosine"      # cosine | plateau
+  loss:              "huber"       # huber | mse
+  huber_delta:       1.0
+  clip_grad_norm:    1.0
+  smoke_test_epochs: 10
+
+evaluation:
+  top_n_features:    20
+  ablation:          true

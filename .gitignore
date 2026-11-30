@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pkl
+*.pt
+*.npy
+.env
+venv/
+.venv/
+*.egg-info/
+dist/
+.DS_Store
+experiments/mlflow/
+data/processed/
+data/raw/
